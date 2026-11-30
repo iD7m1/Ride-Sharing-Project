@@ -23,7 +23,7 @@ public class TimeSlot implements ITimeSlot {
      * @param end   the end of the interval (drop-off date/time)
      * @throws IllegalArgumentException if start or end is null, or if start is not strictly before end
      */
-    public TimeSlot(IDateTime start, IDateTime end) throws IllegalArgumentException {
+    public TimeSlot (IDateTime start, IDateTime end) throws IllegalArgumentException {
         if (start == null || end == null)
             throw new IllegalArgumentException("Start and end date/times cannot be null.");
         if (start.compareTo(end) >= 0)
@@ -34,12 +34,12 @@ public class TimeSlot implements ITimeSlot {
     }
 
     @Override
-    public IDateTime getStart() {
+    public IDateTime getStart () {
         return start;
     }
 
     @Override
-    public IDateTime getEnd() {
+    public IDateTime getEnd () {
         return end;
     }
 
@@ -56,7 +56,7 @@ public class TimeSlot implements ITimeSlot {
      *         and 0 if the two slots overlap
      */
     @Override
-    public int compareTo(ITimeSlot other) {
+    public int compareTo (ITimeSlot other) {
         // This slot is entirely before the other one
         if (this.end.compareTo(other.getStart()) <= 0)
             return -1;

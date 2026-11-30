@@ -14,7 +14,7 @@ public class LinkedList <T> implements List <T> {
         return head == null;
     }
 
-    public boolean last() {
+    public boolean last () {
         return current.next == null;
     }
 
@@ -26,7 +26,7 @@ public class LinkedList <T> implements List <T> {
         return false;
     }
 
-    public void findFirst() {
+    public void findFirst () {
         current = head;
     }
 
@@ -47,50 +47,56 @@ public class LinkedList <T> implements List <T> {
     }
 
     public void insert (T val) {
-        Node<T> tmp = new Node<T>(val);
+        Node<T> node = new Node<T>(val);
         if(empty()) {
-            current = head = tmp;
+            current = head = node;
         }
         else {
-            tmp.next = current.next;
-            tmp.previous = current;
+            node.next = current.next;
+            node.previous = current;
             if(current.next != null)
-                current.next.previous = tmp;
-            current.next = tmp;
-            current = tmp;
+                current.next.previous = node;
+            current.next = node;
+            current = node;
         }
         size++;
     }
 
     public void insertFirst (T val) {
-        Node<T> element = new Node<>(val);
+        Node<T> node = new Node<>(val);
 
         if (empty()) {
-            head = current = element;
+            head = current = node;
         } else {
-            element.next = head;
-            head.previous = element;
-            head = element;
+            node.next = head;
+            head.previous = node;
+            head = node;
         }
             current = head;
             size++;
     }
 
     public void remove () {
-        if (empty() || current == null) {
-        return;
-        }
-    
-        if(current == head) {
+        if (empty() || current == null)
+            return;
+
+        if (current == head) {
             head = head.next;
-            if(head != null) head.previous = null;
+
+            if (head != null)
+                head.previous = null;
+
         } else {
             current.previous.next = current.next;
-            if(current.next != null) current.next.previous = current.previous;
+
+            if (current.next != null)
+                current.next.previous = current.previous;
         }
 
-        if (current.next == null) current = head;
-        else current = current.next;
+        if (current.next == null)
+            current = head;
+        else
+            current = current.next;
 
         size--;
     }

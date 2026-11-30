@@ -23,7 +23,7 @@ public class Rider extends Person implements IRider {
      * @param homeCity    the rider's home city
      * @throws IllegalArgumentException if the phone number is invalid or the email is null
      */
-    public Rider(int id, String name, String email, String phoneNumber, String homeCity) throws IllegalArgumentException {
+    public Rider (int id, String name, String email, String phoneNumber, String homeCity) throws IllegalArgumentException {
         super(id, name, phoneNumber);
         if (email == null) {
             throw new IllegalArgumentException("Email can't be null");
@@ -56,7 +56,7 @@ public class Rider extends Person implements IRider {
      *         if this rider's ID is greater
      */
     @Override
-    public int compareTo(IRider other) {
+    public int compareTo (IRider other) {
         return Integer.compare(this.getId(), other.getId());
     }
 }

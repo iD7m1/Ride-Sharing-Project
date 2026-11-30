@@ -30,7 +30,7 @@ public abstract class Ride implements IRide {
      * @param driver          the assigned driver
      * @throws IllegalArgumentException if timeSlot or driver is null
      */
-    public Ride(int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IDriver driver) {
+    public Ride (int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IDriver driver) {
         if (timeSlot == null)
             throw new IllegalArgumentException("Time slot cannot be null.");
         if (driver == null)
@@ -53,37 +53,37 @@ public abstract class Ride implements IRide {
      * @return a negative value, zero, or a positive value
      */
     @Override
-    public int compareTo(IRide other) {
+    public int compareTo (IRide other) {
         return Integer.compare(this.rideId, other.getRideId());
     }
 
     @Override
-    public int getRideId() {
+    public int getRideId () {
         return rideId;
     }
 
     @Override
-    public String getPickupLocation() {
+    public String getPickupLocation () {
         return pickupLocation;
     }
 
     @Override
-    public String getDropoffLocation() {
+    public String getDropoffLocation () {
         return dropoffLocation;
     }
 
     @Override
-    public ITimeSlot getTimeSlot() {
+    public ITimeSlot getTimeSlot () {
         return timeSlot;
     }
 
     @Override
-    public IDriver getDriver() {
+    public IDriver getDriver () {
         return driver;
     }
 
     @Override
-    public String toString() {
+    public String toString () {
         return String.format("Ride ID: %d, Driver: %d - %s, Pickup: %s, Pickup Time: %s, Drop-off: %s, Drop-off Time: %s",
                 rideId, driver.getId(), driver.getName(), pickupLocation,
                 timeSlot.getStart().format(), dropoffLocation, timeSlot.getEnd().format());

@@ -70,7 +70,7 @@ public class DateTime implements IDateTime {
      * @return a negative value if this date-time is earlier, zero if both are equal, or a positive value if this date-time is later
      */
     @Override
-    public int compareTo(IDateTime other) {
+    public int compareTo (IDateTime other) {
         if (this.year != other.getYear())
             return Integer.compare(this.year, other.getYear());
         if (this.month != other.getMonth())
@@ -83,27 +83,27 @@ public class DateTime implements IDateTime {
     }
 
     @Override
-    public int getYear() {
+    public int getYear () {
         return year;
     }
 
     @Override
-    public int getMonth() {
+    public int getMonth () {
         return month;
     }
 
     @Override
-    public int getDay() {
+    public int getDay () {
         return day;
     }
 
     @Override
-    public int getHour() {
+    public int getHour () {
         return hour;
     }
 
     @Override
-    public int getMinute() {
+    public int getMinute () {
         return minute;
     }
 }

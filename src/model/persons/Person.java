@@ -32,7 +32,7 @@ public abstract class Person implements IPerson {
      * @param phoneNumber the person's 10-digit phone number
      * @throws IllegalArgumentException if the phone number is invalid
      */
-    public Person(int id, String name, String phoneNumber) throws IllegalArgumentException {
+    public Person (int id, String name, String phoneNumber) throws IllegalArgumentException {
         this.id = id;
         this.name = name;
         setPhoneNumber(phoneNumber);
@@ -49,7 +49,7 @@ public abstract class Person implements IPerson {
      * @throws IllegalArgumentException if the value is null or does not contain exactly 10 digits
      */
     @Override
-    public void setPhoneNumber(String phoneNumber) throws IllegalArgumentException {
+    public void setPhoneNumber (String phoneNumber) throws IllegalArgumentException {
         if (phoneNumber == null || !phoneNumber.matches("\\d{10}")) {
             throw new IllegalArgumentException("Phone number must contain exactly 10 digits.");
         }

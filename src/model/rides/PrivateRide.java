@@ -26,7 +26,7 @@ public class PrivateRide extends Ride implements IPrivateRide {
      * @param driver          the assigned driver
      * @throws IllegalArgumentException if the rider is null or the inherited ride information is invalid
      */
-    public PrivateRide(int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IRider rider, IDriver driver) {
+    public PrivateRide (int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IRider rider, IDriver driver) {
         super(rideId, pickupLocation, dropoffLocation, timeSlot, driver);
         if (rider == null)
             throw new IllegalArgumentException("Rider cannot be null.");
@@ -34,17 +34,17 @@ public class PrivateRide extends Ride implements IPrivateRide {
     }
 
     @Override
-    public boolean hasRider(int riderId) {
+    public boolean hasRider (int riderId) {
         return rider.getId() == riderId;
     }
 
     @Override
-    public IRider getRider() {
+    public IRider getRider () {
         return rider;
     }
 
     @Override
-    public String toString() {
+    public String toString () {
         return String.format("Private, %s, Rider: %s (ID %d)", super.toString(), rider.getName(), rider.getId());
     }
 }

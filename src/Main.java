@@ -25,7 +25,7 @@ public class Main {
     private static final BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
     private static final IRideSharingSystem system = new RideSharingSystem();
 
-    public static void main(String[] args) {
+    public static void main (String[] args) {
         int ridersLoaded = loadWithFallback("riders_100.csv", "riders");
         int driversLoaded = loadWithFallback("drivers_30.csv", "drivers");
         int ridesLoaded = loadWithFallback("rides_40.csv", "rides");
@@ -101,20 +101,22 @@ public class Main {
         }
     }
 
-    private static int loadWithFallback(String fileName, String type) {
+    private static int loadWithFallback (String fileName, String type) {
         String[] paths = { "csv/" + fileName, "../csv/" + fileName, fileName };
+
         for (String path : paths) {
             int count = switch (type) {
                 case "riders" -> system.loadRidersFromCSV(path);
                 case "drivers" -> system.loadDriversFromCSV(path);
                 default -> system.loadRidesFromCSV(path);
             };
+
             if (count != -1) return count;
         }
         return -1;
     }
 
-    private static void printMenu() {
+    private static void printMenu () {
         // TODO: format Phase 2 menu as desired (options 1-12 and 0)
         System.out.println();
         System.out.println("=============== RIDE-SHARING SYSTEM (PHASE 2) ===============");
@@ -134,7 +136,7 @@ public class Main {
         System.out.println("=============================================================");
     }
 
-    private static <T> void printList(LinkedList<T> list, String emptyMessage) {
+    private static <T> void printList (LinkedList<T> list, String emptyMessage) {
         if (list == null || list.empty()) {
             System.out.println(emptyMessage);
             return;
@@ -150,7 +152,7 @@ public class Main {
         System.out.printf("%d %s found%n", list.size(), list.size() == 1 ? "result" : "results");
     }
 
-    private static void addRider() {
+    private static void addRider () {
         int id = readInt("Enter rider ID: ", "Please enter a valid whole number.");
         String name = readLine("Enter full name: ");
         String email = readLine("Enter email: ");
@@ -167,7 +169,7 @@ public class Main {
         }
     }
 
-    private static void addRide() {
+    private static void addRide () {
         System.out.println("Select the ride type:");
         System.out.println("[1] Private Ride");
         System.out.println("[2] Shared Ride");
@@ -219,7 +221,7 @@ public class Main {
         }
     }
 
-    private static String readLine(String prompt) {
+    private static String readLine (String prompt) {
         System.out.print(prompt);
         try {
             String line = input.readLine();
@@ -235,7 +237,7 @@ public class Main {
         }
     }
 
-    private static int readInt(String prompt, String invalidMessage) {
+    private static int readInt (String prompt, String invalidMessage) {
         while (true) {
             String text = readLine(prompt);
             try {
@@ -246,7 +248,7 @@ public class Main {
         }
     }
 
-    private static VehicleType readVehicleType() {
+    private static VehicleType readVehicleType () {
         while (true) {
             String text = readLine("Enter vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
             try {
@@ -257,7 +259,7 @@ public class Main {
         }
     }
 
-    private static IDateTime readDateTime(String prompt) {
+    private static IDateTime readDateTime (String prompt) {
         while (true) {
             String text = readLine(prompt);
             try {
