@@ -3,10 +3,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 import datastructures.LinkedList;
-import interfaces.IDateTime;
-import interfaces.IRideSharingSystem;
-import interfaces.ITimeSlot;
-import interfaces.VehicleType;
+import interfaces.*;
 import model.DateTime;
 import model.TimeSlot;
 import model.persons.Rider;
@@ -25,14 +22,17 @@ public class Main {
     private static final BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
     private static final IRideSharingSystem system = new RideSharingSystem();
 
+    /**
+     * Entry point of the Ride-Sharing System application.
+     *
+     * Loads the initial CSV data and repeatedly displays the main
+     * menu, processes user selections, and executes the corresponding
+     * system operations until the user chooses to exit.
+     *
+     * @param args command-line arguments
+     */
     public static void main (String[] args) {
-        int ridersLoaded = loadWithFallback("riders_100.csv", "riders");
-        int driversLoaded = loadWithFallback("drivers_30.csv", "drivers");
-        int ridesLoaded = loadWithFallback("rides_40.csv", "rides");
-
-        System.out.println("Loaded " + ridersLoaded + " riders.");
-        System.out.println("Loaded " + driversLoaded + " drivers.");
-        System.out.println("Loaded " + ridesLoaded + " rides.");
+        loadInitialData();
 
         while (true) {
             printMenu();
@@ -44,63 +44,132 @@ public class Main {
                         System.out.println("Thank you for using the Ride-Sharing System. Goodbye!");
                         return;
                     }
+
                     case 1 -> {
                         System.out.println("\n[1] ALL REGISTERED RIDERS");
+
                         printList(system.getAllRiders(), "No results.");
                     }
+
                     case 2 -> {
-                        // TODO: Search for a rider by ID, and show the number of key comparisons
-                        System.out.println("[TODO] Option 2 not implemented yet.");
+                        System.out.println("\n[2] SEARCH RIDER BY ID");
+
+                        int id = readInt("Enter rider ID: ", "[!] Invalid integer.");
+
+                        IRider rider = system.searchRiderById(id);
+                        int comparisons = system.nbKeyCompRiderById(id);
+
+                        if (rider != null)
+                            System.out.println(rider);
+                        else
+                            System.out.println("[!] Rider not found.");
+
+                        System.out.println("Number of key comparisons: " + comparisons);
                     }
+
                     case 3 -> {
-                        String city = readLine("Enter home city to search: ");
                         System.out.println("\n[3] SEARCH RIDERS BY HOME CITY");
+
+                        String city = readLine("Enter home city to search: ");
+
                         printList(system.searchRidersByHomeCity(city), "No results.");
                     }
+
                     case 4 -> {
                         System.out.println("\n[4] ALL RIDES ALPHABETICALLY BY PICKUP LOCATION");
+
                         printList(system.getAllRidesAlphabetically(), "No results.");
                     }
+
                     case 5 -> {
-                        // TODO: Show the schedule of a rider or a driver (ask which, then the ID), in time order
-                        System.out.println("[TODO] Option 5 not implemented yet.");
+                        System.out.println("\n[5] SHOW PERSON SCHEDULE");
+
+                        showSchedule();
                     }
+
                     case 6 -> {
-                        // TODO: Show size, height, and ceil(log2(n + 1)) of each of the nine indexes
-                        System.out.println("[TODO] Option 6 not implemented yet.");
+                        showIndexStatistics();
                     }
+
                     case 7 -> {
                         System.out.println("\n[7] ADD A RIDER");
+
                         addRider();
                     }
+
                     case 8 -> {
-                        // TODO: List rides whose pickup time falls in a given range
-                        System.out.println("[TODO] Option 8 not implemented yet.");
+                        System.out.println("\n[8] SEARCH RIDES BY PICKUP TIME RANGE");
+
+                        IDateTime from = readDateTime("Enter start date and time (MM/DD/YYYY HH:MM): ");
+                        IDateTime to = readDateTime("Enter end date and time (MM/DD/YYYY HH:MM): ");
+
+                        if (from.compareTo(to) > 0) {
+                            System.out.println("[!] Invalid range: Start date/time must not be after end date/time.");
+                        } else {
+                            printList(system.searchRidesByPickupTimeRange(from, to), "No results.");
+                        }
                     }
+
                     case 9 -> {
-                        // TODO: Find available drivers of a given vehicle type for a given time slot
-                        System.out.println("[TODO] Option 9 not implemented yet.");
+                        System.out.println("\n[9] FIND AVAILABLE DRIVERS");
+
+                        VehicleType vehicleType = readVehicleType();
+                        ITimeSlot timeSlot = readTimeSlot();
+
+                        printList(system.findAvailableDrivers(timeSlot, vehicleType),
+                                "No available drivers found.");
                     }
+
                     case 10 -> {
                         System.out.println("\n[10] ADD A RIDE");
+
                         addRide();
                     }
+
                     case 11 -> {
-                        // TODO: Cancel a ride (ask for the ride ID)
-                        System.out.println("[TODO] Option 11 not implemented yet.");
+                        System.out.println("\n[11] CANCEL A RIDE");
+
+                        int rideId = readInt("Enter ride ID: ", "[!] Invalid integer.");
+
+                        if (system.cancelRide(rideId))
+                            System.out.println("[+] Ride cancelled successfully.");
+                        else
+                            System.out.println("[!] Failed to cancel ride: Ride not found.");
                     }
+
                     case 12 -> {
-                        // TODO: Remove a rider (and cascade to their rides)
-                        System.out.println("[TODO] Option 12 not implemented yet.");
+                        System.out.println("\n[12] REMOVE A RIDER");
+
+                        int riderId = readInt("Enter rider ID: ", "[!] Invalid integer.");
+
+                        if (system.removeRider(riderId))
+                            System.out.println("[+] Rider removed successfully.");
+                        else
+                            System.out.println("[!] Failed to remove rider: Rider not found.");
                     }
+
                     default -> System.out.println("[!] Invalid choice: Please enter a number between 0 and 12.");
                 }
+
             } catch (Exception e) {
                 System.out.println("[!] Error: " + e.getMessage());
             }
         }
     }
 
+    // -------------------------------------------------------- CSV Loading
+    /**
+     * Loads a CSV file by attempting multiple possible file paths.
+     *
+     * <p>Paths are checked in order: the local CSV directory,
+     * the parent CSV directory, and the current working directory.
+     * The first successful load determines the result.</p>
+     *
+     * @param fileName the name of the CSV file
+     * @param type     the record type: "riders", "drivers", or "rides"
+     * @return the number of successfully loaded records,
+     *         or -1 if all loading attempts fail
+     */
     private static int loadWithFallback (String fileName, String type) {
         String[] paths = { "csv/" + fileName, "../csv/" + fileName, fileName };
 
@@ -111,31 +180,91 @@ public class Main {
                 default -> system.loadRidesFromCSV(path);
             };
 
+            // Stop at the first successful loading attempt
             if (count != -1) return count;
         }
         return -1;
     }
 
-    private static void printMenu () {
-        // TODO: format Phase 2 menu as desired (options 1-12 and 0)
-        System.out.println();
-        System.out.println("=============== RIDE-SHARING SYSTEM (PHASE 2) ===============");
-        System.out.println(" 1. List all riders.");
-        System.out.println(" 2. Search for a rider by ID (with key comparisons).");
-        System.out.println(" 3. Search for riders by home city.");
-        System.out.println(" 4. List all rides alphabetically by pickup location.");
-        System.out.println(" 5. Show the schedule of a rider or a driver.");
-        System.out.println(" 6. Show size, height, and min height of each index.");
-        System.out.println(" 7. Add a rider.");
-        System.out.println(" 8. List rides whose pickup time falls in a given range.");
-        System.out.println(" 9. Find available drivers for a vehicle type and time slot.");
-        System.out.println("10. Add a ride.");
-        System.out.println("11. Cancel a ride.");
-        System.out.println("12. Remove a rider (and cascade to their rides).");
-        System.out.println(" 0. Exit the program.");
-        System.out.println("=============================================================");
+    /**
+     * Loads the initial CSV data in the required order:
+     * riders, drivers, and then rides.
+     *
+     * Displays the number of successfully loaded records
+     * or an error message if a file cannot be loaded.
+     */
+    private static void loadInitialData () {
+        System.out.println("\n========== LOADING INITIAL DATA ==========");
+
+        int riders = loadWithFallback("riders_100.csv", "riders");
+        int drivers = loadWithFallback("drivers_30.csv", "drivers");
+        int rides = loadWithFallback("rides_40.csv", "rides");
+
+        if (riders != -1)
+            System.out.printf("[+] Riders loaded:  %d%n", riders);
+        else
+            System.out.println("[!] Failed to load riders.");
+
+        if (drivers != -1)
+            System.out.printf("[+] Drivers loaded: %d%n", drivers);
+        else
+            System.out.println("[!] Failed to load drivers.");
+
+        if (rides != -1)
+            System.out.printf("[+] Rides loaded:   %d%n", rides);
+        else
+            System.out.println("[!] Failed to load rides.");
+
+        System.out.println("==========================================");
     }
 
+    // -------------------------------------------------------- Print
+    /**
+     * Displays the Phase 2 main menu.
+     */
+    private static void printMenu () {
+        System.out.println();
+        System.out.println("╔══════════════════════════════════════════════════════════════════════╗");
+        System.out.println("║                   RIDE-SHARING MANAGEMENT SYSTEM                     ║");
+        System.out.println("║                         Main Control Panel                           ║");
+        System.out.println("╠══════════════════════════════════════════════════════════════════════╣");
+        System.out.println("║ SEARCH & LISTING                                                     ║");
+        System.out.println("║──────────────────────────────────────────────────────────────────────║");
+        System.out.println("║  [1]  List all riders                                                ║");
+        System.out.println("║  [2]  Search for a rider by ID (with key comparisons)                ║");
+        System.out.println("║  [3]  Search for riders by home city                                 ║");
+        System.out.println("║  [4]  List all rides alphabetically by pickup location               ║");
+        System.out.println("║──────────────────────────────────────────────────────────────────────║");
+        System.out.println("║ SCHEDULE & INDEX STATISTICS                                          ║");
+        System.out.println("║──────────────────────────────────────────────────────────────────────║");
+        System.out.println("║  [5]  Show the schedule of a rider or a driver                       ║");
+        System.out.println("║  [6]  Show size, height, and minimum height of each index            ║");
+        System.out.println("║──────────────────────────────────────────────────────────────────────║");
+        System.out.println("║ RIDER & RIDE MANAGEMENT                                              ║");
+        System.out.println("║──────────────────────────────────────────────────────────────────────║");
+        System.out.println("║  [7]  Add a rider                                                    ║");
+        System.out.println("║  [8]  List rides within a pickup time range                          ║");
+        System.out.println("║  [9]  Find available drivers by vehicle type and time slot           ║");
+        System.out.println("║ [10]  Add a ride                                                     ║");
+        System.out.println("║ [11]  Cancel a ride                                                  ║");
+        System.out.println("║ [12]  Remove a rider (with cascade deletion)                         ║");
+        System.out.println("╠══════════════════════════════════════════════════════════════════════╣");
+        System.out.println("║  [0]  Exit Application                                               ║");
+        System.out.println("╚══════════════════════════════════════════════════════════════════════╝");
+    }
+
+    /**
+     * Prints the elements of a list in their existing order,
+     * followed by the total number of results.
+     *
+     * Each element is numbered and displayed using its string
+     * representation. If the list is null or empty, the specified
+     * empty message is displayed instead.
+     *
+     * @param <T>          the type of elements in the list
+     * @param list         the list to print
+     * @param emptyMessage the message displayed when no results exist
+     */
     private static <T> void printList (LinkedList<T> list, String emptyMessage) {
         if (list == null || list.empty()) {
             System.out.println(emptyMessage);
@@ -152,6 +281,74 @@ public class Main {
         System.out.printf("%d %s found%n", list.size(), list.size() == 1 ? "result" : "results");
     }
 
+    /**
+     * Displays the size, actual height, and minimum possible
+     * height of all nine system indexes.
+     *
+     * For nested BST indexes, the statistics describe
+     * only the outer BST.
+     */
+    private static void showIndexStatistics () {
+        System.out.println();
+        System.out.println("╔══════════════════════════════════════════════════════════════╗");
+        System.out.println("║                     BST INDEX STATISTICS                     ║");
+        System.out.println("╠══════════════════════════════╦════════╦════════╦═════════════╣");
+        System.out.printf(" ║ %-28s ║ %6s ║ %6s ║ %11s ║%n", "Index", "Size", "Height", "Min. Height");
+        System.out.println("╠══════════════════════════════╬════════╬════════╬═════════════╣");
+
+        for (IndexName index : IndexName.values()) {
+            int size = system.indexSize(index);
+            int height = system.indexHeight(index);
+            int minHeight = minimumHeight(size);
+
+            System.out.printf("║ %-28s ║ %6d ║ %6d ║ %11d ║%n", index.name(), size, height, minHeight);
+        }
+
+        System.out.println("╚══════════════════════════════╩════════╩════════╩═════════════╝");
+    }
+
+    /**
+     * Displays the schedule of a specified rider or driver
+     * in chronological order.
+     *
+     * Prompts the user to select the person type and enter
+     * their ID. Displays an appropriate message if the person
+     * does not exist or has no scheduled rides.
+     */
+    private static void showSchedule () {
+        System.out.println("Select the person type:");
+        System.out.println("[1] Rider");
+        System.out.println("[2] Driver");
+
+        int personType;
+        while (true) {
+            personType = readInt("Enter person type (1-2): ", "[!] Invalid integer.");
+            if (personType == 1 || personType == 2) break;
+            System.out.println("[!] Please enter 1 for Rider or 2 for Driver.");
+        }
+
+        int id = readInt("Enter " + (personType == 1 ? "rider" : "driver") + " ID: ", "[!] Invalid integer.");
+
+        IPerson person = personType == 1 ? system.searchRiderById(id) : system.searchDriverById(id);
+
+        if (person == null) {
+            System.out.println("[!] Person not found.");
+            return;
+        }
+
+        System.out.println("\nSchedule of " + person.getName() + ":");
+        printList(person.getSchedule().inOrder(), "[!] No scheduled rides.");
+    }
+
+    // -------------------------------------------------------- Add records
+    /**
+     * Prompts the user for rider information and attempts to
+     * register a new rider in the system.
+     *
+     * Displays a success message if the rider is added,
+     * or an error message if the ID already exists or
+     * the supplied information is invalid.
+     */
     private static void addRider () {
         int id = readInt("Enter rider ID: ", "Please enter a valid whole number.");
         String name = readLine("Enter full name: ");
@@ -169,6 +366,16 @@ public class Main {
         }
     }
 
+    /**
+     * Prompts the user to schedule either a private or shared ride.
+     *
+     * Collects the pickup and drop-off locations, date-times,
+     * driver ID, and the required rider IDs. Shared rides require
+     * at least two participants.
+     *
+     * Displays the assigned ride ID upon successful scheduling,
+     * or an error message if validation or scheduling fails.
+     */
     private static void addRide () {
         System.out.println("Select the ride type:");
         System.out.println("[1] Private Ride");
@@ -221,6 +428,16 @@ public class Main {
         }
     }
 
+    // -------------------------------------------------------- Read inputs
+    /**
+     * Displays a prompt and reads a trimmed line from the console.
+     *
+     * Terminates the program if the input stream ends
+     * or an I/O error occurs.
+     *
+     * @param prompt the message displayed before reading input
+     * @return the trimmed input string
+     */
     private static String readLine (String prompt) {
         System.out.print(prompt);
         try {
@@ -237,6 +454,13 @@ public class Main {
         }
     }
 
+    /**
+     * Prompts the user repeatedly until a valid integer is entered.
+     *
+     * @param prompt         the message displayed before reading input
+     * @param invalidMessage the message displayed for invalid input
+     * @return the validated integer
+     */
     private static int readInt (String prompt, String invalidMessage) {
         while (true) {
             String text = readLine(prompt);
@@ -248,6 +472,14 @@ public class Main {
         }
     }
 
+    /**
+     * Prompts the user repeatedly until a valid vehicle type is entered.
+     *
+     * Accepts case-insensitive input and converts whitespace
+     * into underscores before matching the enumeration values.
+     *
+     * @return the selected vehicle type
+     */
     private static VehicleType readVehicleType () {
         while (true) {
             String text = readLine("Enter vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
@@ -259,6 +491,16 @@ public class Main {
         }
     }
 
+    /**
+     * Prompts the user repeatedly until a valid date and time
+     * are entered in MM/DD/YYYY HH:MM format.
+     *
+     * Calendar and time validation is performed by the DateTime
+     * constructor.
+     *
+     * @param prompt the message displayed before reading input
+     * @return the validated date-time object
+     */
     private static IDateTime readDateTime (String prompt) {
         while (true) {
             String text = readLine(prompt);
@@ -281,5 +523,39 @@ public class Main {
                 System.out.println("Invalid date/time. Use the format MM/DD/YYYY HH:MM (e.g., 03/15/2026 14:30).");
             }
         }
+    }
+
+    /**
+     * Prompts the user to enter the start and end date-times
+     * of a time slot.
+     *
+     * Repeats the input process if the start date-time is
+     * not strictly before the end date-time.
+     *
+     * @return a valid time slot
+     */
+    private static ITimeSlot readTimeSlot () {
+        while (true) {
+            IDateTime start = readDateTime("Enter start date and time (MM/DD/YYYY HH:MM): ");
+            IDateTime end = readDateTime("Enter end date and time (MM/DD/YYYY HH:MM): ");
+
+            try {
+                return new TimeSlot(start, end);
+            } catch (IllegalArgumentException e) {
+                System.out.println("[!] Invalid time slot: " + e.getMessage());
+            }
+        }
+    }
+
+    // -------------------------------------------------------- Other
+    /**
+     * Calculates the minimum possible height of a BST
+     * containing the specified number of nodes.
+     *
+     * @param size the number of nodes in the BST
+     * @return the minimum possible height, or 0 if empty
+     */
+    private static int minimumHeight (int size) {
+        return (int) Math.ceil(Math.log(size + 1.0) / Math.log(2));
     }
 }
