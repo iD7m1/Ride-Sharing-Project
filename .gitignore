@@ -5,3 +5,29 @@ settings.json
 *.zip
 /bin/
 
+# Maven build output
+target/
+
+# Java compiled files
+*.class
+out/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# VS Code
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
