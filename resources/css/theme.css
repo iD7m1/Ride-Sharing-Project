@@ -1,0 +1,278 @@
+/* ==================================================
+   1. Global Theme
+   ================================================== */
+
+.root {
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+
+    -rf-primary: #2563eb;
+    -rf-primary-hover: #1e40af;
+    -rf-sidebar: #111827;
+    -rf-background: #f8fafc;
+    -rf-surface: #ffffff;
+    -rf-border: #e2e8f0;
+    -rf-text-primary: #0f172a;
+    -rf-text-secondary: #64748b;
+    -rf-success: #16a34a;
+    -rf-danger: #dc2626;
+    -rf-warning: #d97706;
+    -rf-purple: #7c3aed;
+}
+
+.label {
+    -fx-text-fill: -rf-text-primary;
+}
+
+
+/* ==================================================
+   2. Application Shell
+   ================================================== */
+
+.app-shell {
+    -fx-background-color: -rf-background;
+}
+
+.workspace {
+    -fx-background-color: -rf-background;
+}
+
+.content-area {
+    -fx-background-color: -rf-background;
+}
+
+.page {
+    -fx-padding: 28px;
+}
+
+.placeholder-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -rf-text-secondary;
+}
+
+
+/* ==================================================
+   3. Sidebar
+   ================================================== */
+
+.sidebar {
+    -fx-background-color: -rf-sidebar;
+}
+
+.sidebar-separator .line {
+    -fx-border-color: #334155 transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
+}
+
+
+/* ==================================================
+   4. Branding
+   ================================================== */
+
+.brand-icon {
+    -fx-background-color: -rf-primary;
+    -fx-background-radius: 12px;
+
+    -fx-min-width: 44px;
+    -fx-min-height: 44px;
+
+    -fx-pref-width: 44px;
+    -fx-pref-height: 44px;
+
+    -fx-max-width: 44px;
+    -fx-max-height: 44px;
+
+    -fx-alignment: center;
+}
+
+.brand-title {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.brand-subtitle {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 11px;
+}
+
+
+/* ==================================================
+   5. Navigation
+   ================================================== */
+
+.navigation-heading {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 8px 12px;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+
+    -fx-text-fill: #cbd5e1;
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+
+    -fx-alignment: center-left;
+    -fx-padding: 12px 16px;
+    -fx-min-height: 44px;
+    -fx-graphic-text-gap: 12px;
+
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #ffffff;
+}
+
+.nav-button:pressed {
+    -fx-background-color: #334155;
+}
+
+.nav-button-active,
+.nav-button-active:hover,
+.nav-button-active:pressed {
+    -fx-background-color: -rf-primary;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+}
+
+.nav-button:focused {
+    -fx-border-color: #60a5fa;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+}
+
+
+/* ==================================================
+   6. Sidebar Footer
+   ================================================== */
+
+.sidebar-footer {
+    -fx-padding: 0 4px 0 4px;
+}
+
+.status-indicator {
+    -fx-background-color: #22c55e;
+    -fx-background-radius: 50%;
+
+    -fx-min-width: 8px;
+    -fx-min-height: 8px;
+    -fx-pref-width: 8px;
+    -fx-pref-height: 8px;
+    -fx-max-width: 8px;
+    -fx-max-height: 8px;
+}
+
+.status-label {
+    -fx-text-fill: #cbd5e1;
+    -fx-font-size: 12px;
+}
+
+.version-label {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 11px;
+}
+
+
+/* ==================================================
+   7. Header
+   ================================================== */
+
+.header {
+    -fx-background-color: -rf-surface;
+    -fx-border-color: transparent transparent -rf-border transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-min-height: 80px;
+}
+
+.page-title {
+    -fx-text-fill: -rf-text-primary;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.profile-name {
+    -fx-text-fill: -rf-text-primary;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.profile-role {
+    -fx-text-fill: -rf-text-secondary;
+    -fx-font-size: 12px;
+}
+
+.profile-icon {
+    -fx-background-color: #eff6ff;
+    -fx-background-radius: 50%;
+
+    -fx-min-width: 42px;
+    -fx-min-height: 42px;
+
+    -fx-pref-width: 42px;
+    -fx-pref-height: 42px;
+
+    -fx-max-width: 42px;
+    -fx-max-height: 42px;
+
+    -fx-alignment: center;
+}
+
+
+/* ==================================================
+   8. General Typography
+   ================================================== */
+
+.heading-xl {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.heading-lg {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.heading-md {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.text-muted {
+    -fx-text-fill: -rf-text-secondary;
+}
+
+.text-small {
+    -fx-font-size: 12px;
+}
+
+.text-success {
+    -fx-text-fill: -rf-success;
+}
+
+.text-danger {
+    -fx-text-fill: -rf-danger;
+}
+
+.text-warning {
+    -fx-text-fill: -rf-warning;
+}
+
+/* ==================================================
+   9. Navigation Icons
+   ================================================== */
+
+.nav-button .vector-icon {
+    -fx-stroke: #cbd5e1;
+}
+
+.nav-button:hover .vector-icon,
+.nav-button-active .vector-icon {
+    -fx-stroke: #ffffff;
+}

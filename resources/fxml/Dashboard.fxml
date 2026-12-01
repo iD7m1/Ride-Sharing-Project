@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="gui.controllers.DashboardController"
+            fitToWidth="true"
+            hbarPolicy="NEVER"
+            vbarPolicy="AS_NEEDED">
+
+    <content>
+
+        <VBox spacing="24" styleClass="page">
+
+            <!-- ==========================================
+                 1. Dashboard Heading
+                 ========================================== -->
+
+            <HBox alignment="CENTER_LEFT" spacing="16">
+
+                <VBox spacing="6">
+
+                    <Label text="System Overview"
+                           styleClass="heading-xl"/>
+
+                    <Label text="Monitor your ride-sharing operations and system performance."
+                           styleClass="text-muted"
+                           wrapText="true"/>
+
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button text="Refresh"
+                        onAction="#refreshDashboard"
+                        styleClass="btn-secondary"/>
+
+            </HBox>
+
+
+            <!-- ==========================================
+                 2. Statistics Cards
+                 ========================================== -->
+
+            <GridPane hgap="20">
+
+                <columnConstraints>
+
+                    <ColumnConstraints percentWidth="33.33"
+                                       hgrow="ALWAYS"/>
+
+                    <ColumnConstraints percentWidth="33.33"
+                                       hgrow="ALWAYS"/>
+
+                    <ColumnConstraints percentWidth="33.34"
+                                       hgrow="ALWAYS"/>
+
+                </columnConstraints>
+
+
+                <!-- Total Riders -->
+
+                <VBox styleClass="stat-card"
+                      GridPane.columnIndex="0">
+
+                    <HBox alignment="CENTER_LEFT">
+
+                        <StackPane fx:id="ridersIcon"
+                                   prefWidth="48"
+                                   prefHeight="48"
+                                   maxWidth="48"
+                                   maxHeight="48"
+                                   style="-fx-background-color: #eff6ff;
+                                          -fx-background-radius: 12px;"/>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Label text="RIDERS"
+                               styleClass="badge,badge-info"/>
+
+                    </HBox>
+
+                    <Label fx:id="totalRidersLabel"
+                           text="0"
+                           styleClass="stat-value"/>
+
+                    <Label text="Registered Riders"
+                           styleClass="stat-label"/>
+
+                </VBox>
+
+
+                <!-- Total Drivers -->
+
+                <VBox styleClass="stat-card"
+                      GridPane.columnIndex="1">
+
+                    <HBox alignment="CENTER_LEFT">
+
+                        <StackPane fx:id="driversIcon"
+                                   prefWidth="48"
+                                   prefHeight="48"
+                                   maxWidth="48"
+                                   maxHeight="48"
+                                   style="-fx-background-color: #dcfce7;
+                                          -fx-background-radius: 12px;"/>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Label text="DRIVERS"
+                               styleClass="badge,badge-success"/>
+
+                    </HBox>
+
+                    <Label fx:id="totalDriversLabel"
+                           text="0"
+                           styleClass="stat-value"/>
+
+                    <Label text="Registered Drivers"
+                           styleClass="stat-label"/>
+
+                </VBox>
+
+
+                <!-- Total Rides -->
+
+                <VBox styleClass="stat-card"
+                      GridPane.columnIndex="2">
+
+                    <HBox alignment="CENTER_LEFT">
+
+                        <StackPane fx:id="ridesIcon"
+                                   prefWidth="48"
+                                   prefHeight="48"
+                                   maxWidth="48"
+                                   maxHeight="48"
+                                   style="-fx-background-color: #ede9fe;
+                                          -fx-background-radius: 12px;"/>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Label text="RIDES"
+                               styleClass="badge,badge-purple"/>
+
+                    </HBox>
+
+                    <Label fx:id="totalRidesLabel"
+                           text="0"
+                           styleClass="stat-value"/>
+
+                    <Label text="Scheduled Rides"
+                           styleClass="stat-label"/>
+
+                </VBox>
+
+            </GridPane>
+
+
+            <!-- ==========================================
+                 3. Distribution Charts
+                 ========================================== -->
+
+            <GridPane hgap="20">
+
+                <columnConstraints>
+
+                    <ColumnConstraints percentWidth="45"
+                                       hgrow="ALWAYS"/>
+
+                    <ColumnConstraints percentWidth="55"
+                                       hgrow="ALWAYS"/>
+
+                </columnConstraints>
+
+
+                <!-- Ride Distribution -->
+
+                <VBox spacing="8"
+                      styleClass="card"
+                      GridPane.columnIndex="0">
+
+                    <Label text="Ride Distribution"
+                           styleClass="card-title"/>
+
+                    <Label text="Private and shared rides"
+                           styleClass="text-muted,text-small"/>
+
+                    <PieChart fx:id="rideDistributionChart"
+                              prefHeight="260"
+                              minHeight="220"
+                              animated="false"
+                              labelsVisible="false"
+                              legendVisible="true"
+                              VBox.vgrow="ALWAYS"/>
+
+                </VBox>
+
+
+                <!-- Vehicle Distribution -->
+
+                <VBox spacing="8"
+                      styleClass="card"
+                      GridPane.columnIndex="1">
+
+                    <Label text="Vehicle Distribution"
+                           styleClass="card-title"/>
+
+                    <Label text="Registered drivers by vehicle type"
+                           styleClass="text-muted,text-small"/>
+
+                    <BarChart fx:id="vehicleDistributionChart"
+                              prefHeight="260"
+                              minHeight="220"
+                              animated="false"
+                              legendVisible="false"
+                              VBox.vgrow="ALWAYS">
+
+                        <xAxis>
+
+                            <CategoryAxis
+                                    tickLabelRotation="0"/>
+
+                        </xAxis>
+
+                        <yAxis>
+
+                            <NumberAxis
+                                    forceZeroInRange="true"
+                                    minorTickVisible="false"/>
+
+                        </yAxis>
+
+                    </BarChart>
+
+                </VBox>
+
+            </GridPane>
+
+
+            <!-- ==========================================
+                 4. BST Performance Overview
+                 ========================================== -->
+
+            <VBox spacing="16" styleClass="card">
+
+                <VBox spacing="6">
+
+                    <Label text="BST Performance Overview"
+                           styleClass="heading-md"/>
+
+                    <Label text="Size and height of the primary binary search tree indexes."
+                           styleClass="text-muted,text-small"
+                           wrapText="true"/>
+
+                </VBox>
+
+                <Separator/>
+
+                <GridPane hgap="16" vgap="18">
+
+                    <columnConstraints>
+
+                        <ColumnConstraints percentWidth="40"
+                                           hgrow="ALWAYS"/>
+
+                        <ColumnConstraints percentWidth="20"
+                                           halignment="CENTER"/>
+
+                        <ColumnConstraints percentWidth="20"
+                                           halignment="CENTER"/>
+
+                        <ColumnConstraints percentWidth="20"
+                                           halignment="CENTER"/>
+
+                    </columnConstraints>
+
+
+                    <!-- Column Headers -->
+
+                    <Label text="Index"
+                           styleClass="form-label"
+                           GridPane.columnIndex="0"
+                           GridPane.rowIndex="0"/>
+
+                    <Label text="Size"
+                           styleClass="form-label"
+                           GridPane.columnIndex="1"
+                           GridPane.rowIndex="0"/>
+
+                    <Label text="Height"
+                           styleClass="form-label"
+                           GridPane.columnIndex="2"
+                           GridPane.rowIndex="0"/>
+
+                    <Label text="Min. Height"
+                           styleClass="form-label"
+                           GridPane.columnIndex="3"
+                           GridPane.rowIndex="0"/>
+
+
+                    <Separator GridPane.columnSpan="4"
+                               GridPane.rowIndex="1"/>
+
+
+                    <!-- Riders by ID -->
+
+                    <Label text="Riders by ID"
+                           GridPane.columnIndex="0"
+                           GridPane.rowIndex="2"/>
+
+                    <Label fx:id="ridersIndexSizeLabel"
+                           text="0"
+                           GridPane.columnIndex="1"
+                           GridPane.rowIndex="2"/>
+
+                    <Label fx:id="ridersIndexHeightLabel"
+                           text="0"
+                           styleClass="badge,badge-info"
+                           GridPane.columnIndex="2"
+                           GridPane.rowIndex="2"/>
+
+                    <Label fx:id="ridersIndexMinimumHeightLabel"
+                           text="0"
+                           GridPane.columnIndex="3"
+                           GridPane.rowIndex="2"/>
+
+
+                    <!-- Drivers by ID -->
+
+                    <Label text="Drivers by ID"
+                           GridPane.columnIndex="0"
+                           GridPane.rowIndex="3"/>
+
+                    <Label fx:id="driversIndexSizeLabel"
+                           text="0"
+                           GridPane.columnIndex="1"
+                           GridPane.rowIndex="3"/>
+
+                    <Label fx:id="driversIndexHeightLabel"
+                           text="0"
+                           styleClass="badge,badge-success"
+                           GridPane.columnIndex="2"
+                           GridPane.rowIndex="3"/>
+
+                    <Label fx:id="driversIndexMinimumHeightLabel"
+                           text="0"
+                           GridPane.columnIndex="3"
+                           GridPane.rowIndex="3"/>
+
+
+                    <!-- Rides by ID -->
+
+                    <Label text="Rides by ID"
+                           GridPane.columnIndex="0"
+                           GridPane.rowIndex="4"/>
+
+                    <Label fx:id="ridesIndexSizeLabel"
+                           text="0"
+                           GridPane.columnIndex="1"
+                           GridPane.rowIndex="4"/>
+
+                    <Label fx:id="ridesIndexHeightLabel"
+                           text="0"
+                           styleClass="badge,badge-purple"
+                           GridPane.columnIndex="2"
+                           GridPane.rowIndex="4"/>
+
+                    <Label fx:id="ridesIndexMinimumHeightLabel"
+                           text="0"
+                           GridPane.columnIndex="3"
+                           GridPane.rowIndex="4"/>
+
+                </GridPane>
+
+                <Separator/>
+
+                <Label text="Visit BST Analytics for detailed statistics about all nine indexes."
+                       styleClass="text-muted,text-small"
+                       wrapText="true"/>
+
+            </VBox>
+
+
+            <!-- ==========================================
+                 5. Dashboard Footer
+                 ========================================== -->
+
+            <HBox alignment="CENTER_LEFT">
+
+                <Label text="RideFlow Management System"
+                       styleClass="text-muted,text-small"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label text="CSC212 - Phase 2"
+                       styleClass="text-muted,text-small"/>
+
+            </HBox>
+
+        </VBox>
+
+    </content>
+
+</ScrollPane>

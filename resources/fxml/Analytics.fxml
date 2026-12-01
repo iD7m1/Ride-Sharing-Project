@@ -1,0 +1,681 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="gui.controllers.AnalyticsController"
+            fitToWidth="true"
+            fitToHeight="true"
+            hbarPolicy="NEVER"
+            vbarPolicy="AS_NEEDED">
+
+    <content>
+
+        <VBox spacing="24" styleClass="page">
+
+            <!-- ==========================================
+                 1. Page Heading
+                 ========================================== -->
+
+            <HBox alignment="CENTER_LEFT" spacing="16">
+
+                <VBox spacing="6"
+                      HBox.hgrow="ALWAYS">
+
+                    <Label text="BST Analytics"
+                           styleClass="heading-xl"/>
+
+                    <Label text="Analyze index structure, tree heights and search performance."
+                           styleClass="text-muted"
+                           wrapText="true"/>
+
+                </VBox>
+
+                <Button fx:id="refreshButton"
+                        text="Refresh"
+                        onAction="#refreshAnalytics"
+                        styleClass="btn-secondary"/>
+
+            </HBox>
+
+
+            <!-- ==========================================
+                 2. Index Summary Cards
+                 ========================================== -->
+
+            <GridPane hgap="20">
+
+                <columnConstraints>
+
+                    <ColumnConstraints percentWidth="33.333"
+                                       hgrow="ALWAYS"/>
+
+                    <ColumnConstraints percentWidth="33.333"
+                                       hgrow="ALWAYS"/>
+
+                    <ColumnConstraints percentWidth="33.334"
+                                       hgrow="ALWAYS"/>
+
+                </columnConstraints>
+
+
+                <!-- Total Indexes -->
+
+                <VBox spacing="8"
+                      styleClass="stat-card"
+                      GridPane.columnIndex="0">
+
+                    <Label text="Total Indexes"
+                           styleClass="card-title"
+                           wrapText="true"/>
+
+                    <Label fx:id="totalIndexesLabel"
+                           text="—"
+                           styleClass="stat-value"
+                           style="-fx-text-fill: -rf-primary;"/>
+
+                    <Label text="System-wide BST indexes"
+                           styleClass="stat-label"
+                           wrapText="true"/>
+
+                </VBox>
+
+
+                <!-- Minimum-height Indexes -->
+
+                <VBox spacing="8"
+                      styleClass="stat-card"
+                      GridPane.columnIndex="1">
+
+                    <Label text="Minimum-height Indexes"
+                           styleClass="card-title"
+                           wrapText="true"/>
+
+                    <Label fx:id="minimumHeightIndexesLabel"
+                           text="—"
+                           styleClass="stat-value,text-success"/>
+
+                    <Label text="Indexes at their minimum possible height"
+                           styleClass="stat-label"
+                           wrapText="true"/>
+
+                </VBox>
+
+
+                <!-- Maximum Actual Height -->
+
+                <VBox spacing="8"
+                      styleClass="stat-card"
+                      GridPane.columnIndex="2">
+
+                    <Label text="Maximum Height"
+                           styleClass="card-title"
+                           wrapText="true"/>
+
+                    <Label fx:id="maximumHeightLabel"
+                           text="—"
+                           styleClass="stat-value"
+                           style="-fx-text-fill: -rf-purple;"/>
+
+                    <Label text="Largest actual height among all indexes"
+                           styleClass="stat-label"
+                           wrapText="true"/>
+
+                </VBox>
+
+            </GridPane>
+
+
+            <!-- ==========================================
+                 3. Index Statistics Panel
+                 ========================================== -->
+
+            <VBox spacing="16" styleClass="card">
+
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12">
+
+                    <VBox spacing="6"
+                          HBox.hgrow="ALWAYS">
+
+                        <Label text="BST Index Statistics"
+                               styleClass="heading-md"/>
+
+                        <Label text="Structural statistics for all nine system indexes."
+                               styleClass="text-muted,text-small"
+                               wrapText="true"/>
+
+                    </VBox>
+
+                    <Label text="9 Indexes"
+                           styleClass="badge,badge-purple"/>
+
+                </HBox>
+
+                <Separator/>
+
+
+                <!-- Index Statistics Table -->
+
+                <TableView fx:id="indexesTable"
+                           prefHeight="450"
+                           minHeight="320">
+
+                    <columns>
+
+                        <TableColumn fx:id="indexNameColumn"
+                                     text="Index Name"
+                                     prefWidth="240"
+                                     minWidth="150"/>
+
+                        <TableColumn fx:id="sizeColumn"
+                                     text="Size"
+                                     prefWidth="85"
+                                     minWidth="55"/>
+
+                        <TableColumn fx:id="heightColumn"
+                                     text="Height"
+                                     prefWidth="100"
+                                     minWidth="65"/>
+
+                        <TableColumn fx:id="minimumHeightColumn"
+                                     text="Min. Height"
+                                     prefWidth="115"
+                                     minWidth="85"/>
+
+                        <TableColumn fx:id="maximumHeightColumn"
+                                     text="Max. Height"
+                                     prefWidth="115"
+                                     minWidth="85"/>
+
+                        <TableColumn fx:id="overheadColumn"
+                                     text="Overhead"
+                                     prefWidth="105"
+                                     minWidth="80"/>
+
+                    </columns>
+
+                </TableView>
+
+                <Separator/>
+
+                <Label text="For nested BST indexes, size and height describe the outer BST only."
+                       styleClass="text-muted,text-small"
+                       wrapText="true"/>
+
+                <Label text="Height overhead = actual height minus minimum possible height."
+                       styleClass="text-muted,text-small"
+                       wrapText="true"/>
+
+            </VBox>
+
+
+            <!-- ==========================================
+                 4. Index Height Comparison Chart
+                 ========================================== -->
+
+            <VBox spacing="16" styleClass="card">
+
+                <VBox spacing="6">
+
+                    <Label text="Index Height Comparison"
+                           styleClass="heading-md"/>
+
+                    <Label text="Compare the actual height of each index with its theoretical minimum."
+                           styleClass="text-muted,text-small"
+                           wrapText="true"/>
+
+                </VBox>
+
+                <Separator/>
+
+                <BarChart fx:id="heightChart"
+                          prefHeight="360"
+                          minHeight="280"
+                          animated="false"
+                          legendVisible="true"
+                          legendSide="BOTTOM">
+
+                    <xAxis>
+
+                        <CategoryAxis label="BST Index"
+                                      tickLabelRotation="-35"/>
+
+                    </xAxis>
+
+                    <yAxis>
+
+                        <NumberAxis label="Height (nodes)"
+                                    forceZeroInRange="true"
+                                    minorTickVisible="false"/>
+
+                    </yAxis>
+
+                </BarChart>
+
+                <Separator/>
+
+
+                <!-- Chart Abbreviation Legend -->
+
+                <GridPane hgap="16" vgap="8">
+
+                    <columnConstraints>
+
+                        <ColumnConstraints percentWidth="33.333"
+                                           hgrow="ALWAYS"/>
+
+                        <ColumnConstraints percentWidth="33.333"
+                                           hgrow="ALWAYS"/>
+
+                        <ColumnConstraints percentWidth="33.334"
+                                           hgrow="ALWAYS"/>
+
+                    </columnConstraints>
+
+                    <Label text="R-ID: Rider ID"
+                           styleClass="text-muted,text-small"
+                           wrapText="true"
+                           GridPane.columnIndex="0"
+                           GridPane.rowIndex="0"/>
+
+                    <Label text="R-Name: Rider Name"
+                           styleClass="text-muted,text-small"
+                           wrapText="true"
+                           GridPane.columnIndex="0"
+                           GridPane.rowIndex="1"/>
+
+                    <Label text="R-City: Rider City"
+                           styleClass="text-muted,text-small"
+                           wrapText="true"
+                           GridPane.columnIndex="0"
+                           GridPane.rowIndex="2"/>
+
+                    <Label text="D-ID: Driver ID"
+                           styleClass="text-muted,text-small"
+                           wrapText="true"
+                           GridPane.columnIndex="1"
+                           GridPane.rowIndex="0"/>
+
+                    <Label text="D-Plate: Vehicle Plate"
+                           styleClass="text-muted,text-small"
+                           wrapText="true"
+                           GridPane.columnIndex="1"
+                           GridPane.rowIndex="1"/>
+
+                    <Label text="D-Type: Vehicle Type"
+                           styleClass="text-muted,text-small"
+                           wrapText="true"
+                           GridPane.columnIndex="1"
+                           GridPane.rowIndex="2"/>
+
+                    <Label text="T-ID: Ride ID"
+                           styleClass="text-muted,text-small"
+                           wrapText="true"
+                           GridPane.columnIndex="2"
+                           GridPane.rowIndex="0"/>
+
+                    <Label text="T-Loc: Pickup Location"
+                           styleClass="text-muted,text-small"
+                           wrapText="true"
+                           GridPane.columnIndex="2"
+                           GridPane.rowIndex="1"/>
+
+                    <Label text="T-Time: Pickup Time"
+                           styleClass="text-muted,text-small"
+                           wrapText="true"
+                           GridPane.columnIndex="2"
+                           GridPane.rowIndex="2"/>
+
+                </GridPane>
+
+            </VBox>
+
+
+            <!-- ==========================================
+                 5. Rider Search Analysis Panel
+                 ========================================== -->
+
+            <VBox spacing="16" styleClass="card">
+
+                <VBox spacing="6">
+
+                    <Label text="Rider ID Search Analysis"
+                           styleClass="heading-md"/>
+
+                    <Label text="Measure the actual number of key comparisons required by a rider ID search."
+                           styleClass="text-muted,text-small"
+                           wrapText="true"/>
+
+                </VBox>
+
+                <Separator/>
+
+
+                <!-- Rider ID Search -->
+
+                <Label text="Rider ID"
+                       styleClass="form-label"/>
+
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12"
+                      styleClass="toolbar">
+
+                    <TextField fx:id="riderIdField"
+                               promptText="Enter rider ID..."
+                               minWidth="80"
+                               HBox.hgrow="ALWAYS"/>
+
+                    <Button fx:id="analyzeButton"
+                            text="Analyze Search"
+                            onAction="#analyzeSearch"
+                            styleClass="btn-primary"/>
+
+                    <Button fx:id="clearButton"
+                            text="Clear"
+                            onAction="#clearSearch"
+                            styleClass="btn-secondary"/>
+
+                </HBox>
+
+
+                <!-- Search Result -->
+
+                <Label fx:id="searchResultLabel"
+                       text="Enter a rider ID to analyze search performance."
+                       styleClass="text-muted"
+                       wrapText="true"/>
+
+                <Separator/>
+
+
+                <!-- Search Comparison Statistics -->
+
+                <GridPane hgap="16">
+
+                    <columnConstraints>
+
+                        <ColumnConstraints percentWidth="33.333"
+                                           hgrow="ALWAYS"/>
+
+                        <ColumnConstraints percentWidth="33.333"
+                                           hgrow="ALWAYS"/>
+
+                        <ColumnConstraints percentWidth="33.334"
+                                           hgrow="ALWAYS"/>
+
+                    </columnConstraints>
+
+
+                    <!-- Actual Comparisons -->
+
+                    <VBox spacing="8"
+                          styleClass="stat-card"
+                          GridPane.columnIndex="0">
+
+                        <Label text="Actual Comparisons"
+                               styleClass="card-title"
+                               wrapText="true"/>
+
+                        <Label fx:id="actualComparisonsLabel"
+                               text="—"
+                               styleClass="stat-value"
+                               style="-fx-text-fill: -rf-primary;"/>
+
+                        <Label text="Nodes visited by this search"
+                               styleClass="stat-label"
+                               wrapText="true"/>
+
+                    </VBox>
+
+
+                    <!-- Minimum-height Benchmark -->
+
+                    <VBox spacing="8"
+                          styleClass="stat-card"
+                          GridPane.columnIndex="1">
+
+                        <Label text="Min. Height Benchmark"
+                               styleClass="card-title"
+                               wrapText="true"/>
+
+                        <Label fx:id="idealHeightLabel"
+                               text="—"
+                               styleClass="stat-value,text-success"/>
+
+                        <Label text="Worst-case comparisons in a minimum-height BST"
+                               styleClass="stat-label"
+                               wrapText="true"/>
+
+                    </VBox>
+
+
+                    <!-- Worst-case Bound -->
+
+                    <VBox spacing="8"
+                          styleClass="stat-card"
+                          GridPane.columnIndex="2">
+
+                        <Label text="Worst-case Bound"
+                               styleClass="card-title"
+                               wrapText="true"/>
+
+                        <Label fx:id="worstCaseLabel"
+                               text="—"
+                               styleClass="stat-value,text-danger"/>
+
+                        <Label text="Maximum possible comparisons for this size"
+                               styleClass="stat-label"
+                               wrapText="true"/>
+
+                    </VBox>
+
+                </GridPane>
+
+
+                <!-- Search Comparison Chart -->
+
+                <BarChart fx:id="searchComparisonChart"
+                          prefHeight="300"
+                          minHeight="240"
+                          animated="false"
+                          legendVisible="false">
+
+                    <xAxis>
+
+                        <CategoryAxis label="Search Metric"
+                                      tickLabelRotation="-15"/>
+
+                    </xAxis>
+
+                    <yAxis>
+
+                        <NumberAxis label="Key Comparisons"
+                                    forceZeroInRange="true"
+                                    minorTickVisible="false"/>
+
+                    </yAxis>
+
+                </BarChart>
+
+                <Separator/>
+
+
+                <!-- Search Performance Explanation -->
+
+                <VBox spacing="8"
+                      style="-fx-background-color: #f8fafc;
+                             -fx-background-radius: 8;
+                             -fx-padding: 16;">
+
+                    <Label text="Performance Interpretation"
+                           styleClass="heading-md"/>
+
+                    <Label fx:id="searchExplanationLabel"
+                           text="Actual key comparisons will be compared with theoretical height benchmarks."
+                           styleClass="text-muted"
+                           wrapText="true"/>
+
+                </VBox>
+
+            </VBox>
+
+
+            <!-- ==========================================
+                 6. Theoretical Reference
+                 ========================================== -->
+
+            <VBox spacing="16" styleClass="card">
+
+                <VBox spacing="6">
+
+                    <Label text="BST Theoretical Reference"
+                           styleClass="heading-md"/>
+
+                    <Label text="Height definitions and search complexity."
+                           styleClass="text-muted,text-small"/>
+
+                </VBox>
+
+                <Separator/>
+
+                <GridPane hgap="20" vgap="16">
+
+                    <columnConstraints>
+
+                        <ColumnConstraints percentWidth="50"
+                                           hgrow="ALWAYS"/>
+
+                        <ColumnConstraints percentWidth="50"
+                                           hgrow="ALWAYS"/>
+
+                    </columnConstraints>
+
+
+                    <!-- Minimum Height -->
+
+                    <VBox spacing="6"
+                          GridPane.columnIndex="0"
+                          GridPane.rowIndex="0">
+
+                        <Label text="Minimum Height"
+                               styleClass="card-title"/>
+
+                        <Label text="h = ⌈log₂(n + 1)⌉"
+                               styleClass="heading-lg,text-success"/>
+
+                        <Label text="Smallest possible height for n nodes."
+                               styleClass="text-muted,text-small"
+                               wrapText="true"/>
+
+                    </VBox>
+
+
+                    <!-- Maximum Height -->
+
+                    <VBox spacing="6"
+                          GridPane.columnIndex="1"
+                          GridPane.rowIndex="0">
+
+                        <Label text="Maximum Height"
+                               styleClass="card-title"/>
+
+                        <Label text="h = n"
+                               styleClass="heading-lg,text-danger"/>
+
+                        <Label text="Occurs in a completely skewed BST."
+                               styleClass="text-muted,text-small"
+                               wrapText="true"/>
+
+                    </VBox>
+
+
+                    <!-- Minimum-height Search -->
+
+                    <VBox spacing="6"
+                          GridPane.columnIndex="0"
+                          GridPane.rowIndex="1">
+
+                        <Label text="Minimum-height BST Search"
+                               styleClass="card-title"
+                               wrapText="true"/>
+
+                        <Label text="O(log n)"
+                               styleClass="heading-lg,text-success"/>
+
+                        <Label text="Worst-case search complexity in a minimum-height tree."
+                               styleClass="text-muted,text-small"
+                               wrapText="true"/>
+
+                    </VBox>
+
+
+                    <!-- Skewed Search -->
+
+                    <VBox spacing="6"
+                          GridPane.columnIndex="1"
+                          GridPane.rowIndex="1">
+
+                        <Label text="Skewed BST Search"
+                               styleClass="card-title"/>
+
+                        <Label text="O(n)"
+                               styleClass="heading-lg,text-danger"/>
+
+                        <Label text="Worst-case search complexity in a completely skewed tree."
+                               styleClass="text-muted,text-small"
+                               wrapText="true"/>
+
+                    </VBox>
+
+                </GridPane>
+
+                <Separator/>
+
+                <Label text="Tree height is measured by the number of nodes on the longest root-to-leaf path. An empty tree has height zero."
+                       styleClass="text-muted,text-small"
+                       wrapText="true"/>
+
+            </VBox>
+
+
+            <!-- ==========================================
+                 7. Page Footer
+                 ========================================== -->
+
+            <HBox alignment="CENTER_LEFT"
+                  spacing="12">
+
+                <Label fx:id="statusLabel"
+                       text="Ready."
+                       styleClass="text-muted,text-small"
+                       wrapText="true"
+                       HBox.hgrow="ALWAYS"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label text="RideFlow"
+                       styleClass="text-muted,text-small"/>
+
+            </HBox>
+
+        </VBox>
+
+    </content>
+
+</ScrollPane>

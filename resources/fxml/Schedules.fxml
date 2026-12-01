@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="gui.controllers.SchedulesController"
+            fitToWidth="true"
+            fitToHeight="true"
+            hbarPolicy="NEVER"
+            vbarPolicy="AS_NEEDED">
+
+    <content>
+
+        <VBox spacing="24" styleClass="page">
+
+            <!-- ==========================================
+                 1. Page Heading
+                 ========================================== -->
+
+            <VBox spacing="6">
+
+                <Label text="Schedules"
+                       styleClass="heading-xl"/>
+
+                <Label text="Inspect individual rider and driver schedules and their BST statistics."
+                       styleClass="text-muted"
+                       wrapText="true"/>
+
+            </VBox>
+
+
+            <!-- ==========================================
+                 2. Person Search Panel
+                 ========================================== -->
+
+            <VBox spacing="16" styleClass="card">
+
+                <VBox spacing="6">
+
+                    <Label text="Find a Schedule"
+                           styleClass="heading-md"/>
+
+                    <Label text="Select a person type and enter their registered ID."
+                           styleClass="text-muted,text-small"
+                           wrapText="true"/>
+
+                </VBox>
+
+                <Separator/>
+
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12"
+                      styleClass="toolbar">
+
+                    <ComboBox fx:id="personTypeComboBox"
+                              prefWidth="140"
+                              minWidth="110"/>
+
+                    <TextField fx:id="personIdField"
+                               promptText="Enter rider ID..."
+                               minWidth="80"
+                               HBox.hgrow="ALWAYS"/>
+
+                    <Button fx:id="searchButton"
+                            text="Find Schedule"
+                            onAction="#searchSchedule"
+                            styleClass="btn-primary"/>
+
+                    <Button fx:id="clearButton"
+                            text="Clear"
+                            onAction="#clearSchedule"
+                            styleClass="btn-secondary"/>
+
+                </HBox>
+
+            </VBox>
+
+
+            <!-- ==========================================
+                 3. Person Information
+                 ========================================== -->
+
+            <HBox alignment="CENTER_LEFT"
+                  spacing="20"
+                  styleClass="card">
+
+                <!-- Person Icon -->
+
+                <StackPane fx:id="personIcon"
+                           minWidth="64"
+                           minHeight="64"
+                           prefWidth="64"
+                           prefHeight="64"
+                           maxWidth="64"
+                           maxHeight="64"
+                           style="-fx-background-color: #eff6ff;
+                                  -fx-background-radius: 32;"/>
+
+                <!-- Person Details -->
+
+                <VBox spacing="6"
+                      HBox.hgrow="ALWAYS">
+
+                    <Label fx:id="personNameLabel"
+                           text="No person selected"
+                           styleClass="heading-lg"
+                           wrapText="true"/>
+
+                    <Label fx:id="personDetailsLabel"
+                           text="Search for a registered rider or driver."
+                           styleClass="text-muted"
+                           wrapText="true"/>
+
+                    <Label fx:id="personPhoneLabel"
+                           text="Phone: —"
+                           styleClass="text-muted,text-small"
+                           wrapText="true"/>
+
+                </VBox>
+
+            </HBox>
+
+
+            <!-- ==========================================
+                 4. Schedule BST Statistics
+                 ========================================== -->
+
+            <GridPane hgap="20">
+
+                <columnConstraints>
+
+                    <ColumnConstraints percentWidth="33.333"
+                                       hgrow="ALWAYS"/>
+
+                    <ColumnConstraints percentWidth="33.333"
+                                       hgrow="ALWAYS"/>
+
+                    <ColumnConstraints percentWidth="33.334"
+                                       hgrow="ALWAYS"/>
+
+                </columnConstraints>
+
+
+                <!-- Scheduled Rides -->
+
+                <VBox spacing="8"
+                      styleClass="stat-card"
+                      GridPane.columnIndex="0">
+
+                    <Label text="Scheduled Rides"
+                           styleClass="card-title"
+                           wrapText="true"/>
+
+                    <Label fx:id="totalRidesLabel"
+                           text="—"
+                           styleClass="stat-value"/>
+
+                    <Label text="Number of rides in the schedule"
+                           styleClass="stat-label"
+                           wrapText="true"/>
+
+                </VBox>
+
+
+                <!-- Actual BST Height -->
+
+                <VBox spacing="8"
+                      styleClass="stat-card"
+                      GridPane.columnIndex="1">
+
+                    <Label text="BST Height"
+                           styleClass="card-title"
+                           wrapText="true"/>
+
+                    <Label fx:id="scheduleHeightLabel"
+                           text="—"
+                           styleClass="stat-value"
+                           style="-fx-text-fill: -rf-purple;"/>
+
+                    <Label text="Actual height of the schedule BST"
+                           styleClass="stat-label"
+                           wrapText="true"/>
+
+                </VBox>
+
+
+                <!-- Minimum Possible Height -->
+
+                <VBox spacing="8"
+                      styleClass="stat-card"
+                      GridPane.columnIndex="2">
+
+                    <Label text="Minimum Height"
+                           styleClass="card-title"
+                           wrapText="true"/>
+
+                    <Label fx:id="minimumHeightLabel"
+                           text="—"
+                           styleClass="stat-value,text-success"/>
+
+                    <Label text="Minimum possible height for this size"
+                           styleClass="stat-label"
+                           wrapText="true"/>
+
+                </VBox>
+
+            </GridPane>
+
+
+            <!-- ==========================================
+                 5. Chronological Schedule Panel
+                 ========================================== -->
+
+            <VBox spacing="16"
+                  styleClass="card"
+                  VBox.vgrow="ALWAYS">
+
+                <!-- Panel Heading -->
+
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12">
+
+                    <VBox spacing="6"
+                          HBox.hgrow="ALWAYS">
+
+                        <Label text="Chronological Schedule"
+                               styleClass="heading-md"/>
+
+                        <Label text="Rides retrieved directly from the person's schedule BST."
+                               styleClass="text-muted,text-small"
+                               wrapText="true"/>
+
+                    </VBox>
+
+                    <Label text="In-order"
+                           styleClass="badge,badge-purple"/>
+
+                </HBox>
+
+                <Separator/>
+
+
+                <!-- ======================================
+                     6. Schedule Table
+                     ====================================== -->
+
+                <TableView fx:id="scheduleTable"
+                           prefHeight="360"
+                           minHeight="240"
+                           VBox.vgrow="ALWAYS">
+
+                    <columns>
+
+                        <TableColumn fx:id="idColumn"
+                                     text="Ride ID"
+                                     prefWidth="65"
+                                     minWidth="50"/>
+
+                        <TableColumn fx:id="typeColumn"
+                                     text="Type"
+                                     prefWidth="90"
+                                     minWidth="75"/>
+
+                        <TableColumn fx:id="pickupColumn"
+                                     text="Pickup"
+                                     prefWidth="145"
+                                     minWidth="75"/>
+
+                        <TableColumn fx:id="dropoffColumn"
+                                     text="Drop-off"
+                                     prefWidth="145"
+                                     minWidth="75"/>
+
+                        <TableColumn fx:id="startColumn"
+                                     text="Pickup Time"
+                                     prefWidth="165"
+                                     minWidth="115"/>
+
+                        <TableColumn fx:id="endColumn"
+                                     text="Drop-off Time"
+                                     prefWidth="165"
+                                     minWidth="115"/>
+
+                        <TableColumn fx:id="driverColumn"
+                                     text="Driver"
+                                     prefWidth="150"
+                                     minWidth="80"/>
+
+                    </columns>
+
+                </TableView>
+
+                <Separator/>
+
+
+                <!-- Status Message -->
+
+                <Label fx:id="statusLabel"
+                       text="Select a person type and enter an ID."
+                       styleClass="text-muted,text-small"
+                       wrapText="true"/>
+
+            </VBox>
+
+
+            <!-- ==========================================
+                 7. Page Footer
+                 ========================================== -->
+
+            <HBox alignment="CENTER_LEFT"
+                  spacing="12">
+
+                <Label text="Double-click a scheduled ride to view its complete details."
+                       styleClass="text-muted,text-small"
+                       wrapText="true"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label text="RideFlow"
+                       styleClass="text-muted,text-small"/>
+
+            </HBox>
+
+        </VBox>
+
+    </content>
+
+</ScrollPane>

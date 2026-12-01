@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="gui.controllers.RidersController"
+            fitToWidth="true"
+            fitToHeight="true"
+            hbarPolicy="NEVER"
+            vbarPolicy="AS_NEEDED">
+
+    <content>
+
+        <VBox spacing="24" styleClass="page">
+
+            <!-- ==========================================
+                 1. Page Heading
+                 ========================================== -->
+
+            <HBox alignment="CENTER_LEFT" spacing="16">
+
+                <VBox spacing="6">
+
+                    <Label text="Riders Management"
+                           styleClass="heading-xl"/>
+
+                    <Label text="Manage registered riders, contact information and schedules."
+                           styleClass="text-muted"
+                           wrapText="true"/>
+
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button fx:id="addButton"
+                        text="Add Rider"
+                        onAction="#addRider"
+                        styleClass="btn-primary"/>
+
+            </HBox>
+
+
+            <!-- ==========================================
+                 2. Summary Cards
+                 ========================================== -->
+
+            <GridPane hgap="20">
+
+                <columnConstraints>
+
+                    <ColumnConstraints percentWidth="50"
+                                       hgrow="ALWAYS"/>
+
+                    <ColumnConstraints percentWidth="50"
+                                       hgrow="ALWAYS"/>
+
+                </columnConstraints>
+
+
+                <!-- Total Riders -->
+
+                <VBox spacing="8"
+                      styleClass="stat-card"
+                      GridPane.columnIndex="0">
+
+                    <HBox alignment="CENTER_LEFT">
+
+                        <Label text="Registered Riders"
+                               styleClass="card-title"/>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Label text="TOTAL"
+                               styleClass="badge,badge-info"/>
+
+                    </HBox>
+
+                    <Label fx:id="totalRidersLabel"
+                           text="0"
+                           styleClass="stat-value"/>
+
+                    <Label text="All riders currently registered in the system"
+                           styleClass="stat-label"
+                           wrapText="true"/>
+
+                </VBox>
+
+
+                <!-- BST Search Comparisons -->
+
+                <VBox spacing="8"
+                      styleClass="stat-card"
+                      GridPane.columnIndex="1">
+
+                    <HBox alignment="CENTER_LEFT">
+
+                        <Label text="BST Key Comparisons"
+                               styleClass="card-title"/>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Label text="BST"
+                               styleClass="badge,badge-purple"/>
+
+                    </HBox>
+
+                    <Label fx:id="comparisonsLabel"
+                           text="—"
+                           styleClass="stat-value"/>
+
+                    <Label text="Nodes visited during the latest rider ID search"
+                           styleClass="stat-label"
+                           wrapText="true"/>
+
+                </VBox>
+
+            </GridPane>
+
+
+            <!-- ==========================================
+                 3. Rider Management Panel
+                 ========================================== -->
+
+            <VBox spacing="16"
+                  styleClass="card"
+                  VBox.vgrow="ALWAYS">
+
+
+                <!-- Panel Heading -->
+
+                <VBox spacing="6">
+
+                    <Label text="Registered Riders"
+                           styleClass="heading-md"/>
+
+                    <Label text="Search, select and manage rider records."
+                           styleClass="text-muted,text-small"/>
+
+                </VBox>
+
+                <Separator/>
+
+
+                <!-- Search Toolbar -->
+
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12"
+                      styleClass="toolbar">
+
+                    <ComboBox fx:id="searchTypeComboBox"
+                              prefWidth="140"
+                              minWidth="120"/>
+
+                    <TextField fx:id="searchField"
+                               promptText="Enter rider ID..."
+                               HBox.hgrow="ALWAYS"/>
+
+                    <Button fx:id="searchButton"
+                            text="Search"
+                            onAction="#searchRiders"
+                            styleClass="btn-primary"/>
+
+                    <Button fx:id="refreshButton"
+                            text="Refresh"
+                            onAction="#refreshRiders"
+                            styleClass="btn-secondary"/>
+
+                </HBox>
+
+
+                <!-- Search Result Count -->
+
+                <HBox alignment="CENTER_LEFT">
+
+                    <Label fx:id="resultCountLabel"
+                           text="0 riders found"
+                           styleClass="text-muted,text-small"/>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <Label text="Sorted by ID"
+                           styleClass="badge,badge-neutral"/>
+
+                </HBox>
+
+
+                <!-- ======================================
+                     4. Riders Table
+                     ====================================== -->
+
+                <TableView fx:id="ridersTable"
+                           prefHeight="380"
+                           minHeight="260"
+                           VBox.vgrow="ALWAYS">
+
+                    <columns>
+
+                        <TableColumn fx:id="idColumn"
+                                     text="ID"
+                                     prefWidth="70"
+                                     minWidth="55"/>
+
+                        <TableColumn fx:id="nameColumn"
+                                     text="Full Name"
+                                     prefWidth="190"
+                                     minWidth="110"/>
+
+                        <TableColumn fx:id="emailColumn"
+                                     text="Email Address"
+                                     prefWidth="250"
+                                     minWidth="140"/>
+
+                        <TableColumn fx:id="phoneColumn"
+                                     text="Phone Number"
+                                     prefWidth="150"
+                                     minWidth="110"/>
+
+                        <TableColumn fx:id="cityColumn"
+                                     text="Home City"
+                                     prefWidth="150"
+                                     minWidth="90"/>
+
+                    </columns>
+
+                </TableView>
+
+                <Separator/>
+
+
+                <!-- ======================================
+                     5. Selected Rider Actions
+                     ====================================== -->
+
+                <HBox alignment="CENTER_LEFT" spacing="12">
+
+                    <Button fx:id="viewScheduleButton"
+                            text="View Schedule"
+                            onAction="#viewSchedule"
+                            styleClass="btn-secondary"/>
+
+                    <Button fx:id="updatePhoneButton"
+                            text="Update Phone"
+                            onAction="#updatePhone"
+                            styleClass="btn-secondary"/>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <Button fx:id="removeButton"
+                            text="Remove Rider"
+                            onAction="#removeRider"
+                            styleClass="btn-danger"/>
+
+                </HBox>
+
+
+                <!-- Status Message -->
+
+                <Label fx:id="statusLabel"
+                       text="Ready."
+                       styleClass="text-muted,text-small"
+                       wrapText="true"/>
+
+            </VBox>
+
+
+            <!-- ==========================================
+                 6. Page Footer
+                 ========================================== -->
+
+            <HBox alignment="CENTER_LEFT" spacing="12">
+
+                <Label text="Double-click a rider to view their schedule."
+                       styleClass="text-muted,text-small"
+                       wrapText="true"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label text="RideFlow"
+                       styleClass="text-muted,text-small"/>
+
+            </HBox>
+
+        </VBox>
+
+    </content>
+
+</ScrollPane>
