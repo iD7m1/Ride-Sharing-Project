@@ -470,13 +470,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 
         // Non-unique-key index: each vehicle type maps to an inner BST
         // holding all the drivers of that type, keyed by driver ID
-        if (driversByVehicleType.findKey(vehicleType)) {
-            driversByVehicleType.retrieve().insert(id, driver);
-        } else {
-            IBST<Integer, IDriver> sameTypeDrivers = new BST<Integer, IDriver>();
-            sameTypeDrivers.insert(id, driver);
-            driversByVehicleType.insert(vehicleType, sameTypeDrivers);
-        }
+        insertIntoNestedIndex(driversByVehicleType, vehicleType, id, driver);
         return true;
     }
 
@@ -615,7 +609,9 @@ public class RideSharingSystem implements IRideSharingSystem {
      */
     @Override
     public int schedulePrivateRide (String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, int riderId, int driverId) {
-        if (pickupLocation == null || dropoffLocation == null || timeSlot == null)
+        if (pickupLocation == null || pickupLocation.trim().isEmpty()
+                || dropoffLocation == null || dropoffLocation.trim().isEmpty()
+                || timeSlot == null)
             return -1;
 
         IDriver driver = searchDriverById(driverId);
@@ -655,7 +651,9 @@ public class RideSharingSystem implements IRideSharingSystem {
      */
     @Override
     public int scheduleSharedRide (String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, int[] riderIds, int driverId) {
-        if (pickupLocation == null || dropoffLocation == null || timeSlot == null || riderIds == null || riderIds.length < 2)
+        if (pickupLocation == null || pickupLocation.trim().isEmpty()
+                || dropoffLocation == null || dropoffLocation.trim().isEmpty()
+                || timeSlot == null || riderIds == null || riderIds.length < 2)
             return -1;
 
         IDriver driver = searchDriverById(driverId);
@@ -832,6 +830,35 @@ public class RideSharingSystem implements IRideSharingSystem {
     }
 
     /**
+     * Flattens an ordered list of inner BSTs into a single list
+     * by performing an in-order traversal on each inner BST.
+     *
+     * @param trees the ordered list of inner BSTs
+     * @return a single list containing all values in order
+     */
+    private <V> LinkedList<V> flattenInnerTrees (LinkedList<IBST<Integer, V>> trees) {
+        LinkedList<V> result = new LinkedList<>();
+        if (trees.empty())
+            return result;
+
+        trees.findFirst();
+        while (true) {
+            LinkedList<V> items = trees.retrieve().inOrder();
+            if (!items.empty()) {
+                items.findFirst();
+                while (true) {
+                    result.insert(items.retrieve());
+                    if (items.last()) break;
+                    items.findNext();
+                }
+            }
+            if (trees.last()) break;
+            trees.findNext();
+        }
+        return result;
+    }
+
+    /**
      * Returns all rides alphabetically by pickup location,
      * with rides sharing the same location ordered by ride ID.
      *
@@ -843,35 +870,7 @@ public class RideSharingSystem implements IRideSharingSystem {
      */
     @Override
     public LinkedList<IRide> getAllRidesAlphabetically () {
-        LinkedList<IRide> result = new LinkedList<>();
-        LinkedList<IBST<Integer, IRide>> ridesTree = ridesByPickupLocation.inOrder();
-
-        if (ridesTree.empty())
-            return result;
-
-        ridesTree.findFirst();
-
-        // Traverse pickup locations in alphabetical order
-        while (true) {
-            LinkedList<IRide> rides = ridesTree.retrieve().inOrder();
-
-            rides.findFirst();
-
-            // Append rides of the current location in ride ID order
-            while (true) {
-                result.insert(rides.retrieve());
-
-                if (rides.last()) break;
-
-                rides.findNext();
-            }
-
-            if (ridesTree.last()) break;
-
-            ridesTree.findNext();
-        }
-
-        return result;
+        return flattenInnerTrees(ridesByPickupLocation.inOrder());
     }
 
     /**
@@ -889,40 +888,10 @@ public class RideSharingSystem implements IRideSharingSystem {
      */
     @Override
     public LinkedList<IRide> searchRidesByPickupTimeRange (IDateTime from, IDateTime to) {
-        LinkedList<IRide> result = new LinkedList<>();
-
         if (from == null || to == null || from.compareTo(to) > 0)
-            return result;
+            return new LinkedList<>();
 
-        LinkedList<IBST<Integer, IRide>> ridesTree =
-                ridesByPickupTime.rangeSearch(from, to);
-
-        if (ridesTree.empty())
-            return result;
-
-        ridesTree.findFirst();
-
-        // Traverse matching pickup times in chronological order
-        while (true) {
-            LinkedList<IRide> rides = ridesTree.retrieve().inOrder();
-
-            rides.findFirst();
-
-            // Append rides sharing the current pickup time in ID order
-            while (true) {
-                result.insert(rides.retrieve());
-
-                if (rides.last()) break;
-
-                rides.findNext();
-            }
-
-            if (ridesTree.last()) break;
-
-            ridesTree.findNext();
-        }
-
-        return result;
+        return flattenInnerTrees(ridesByPickupTime.rangeSearch(from, to));
     }
 
     /**

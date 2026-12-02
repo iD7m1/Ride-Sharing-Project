@@ -68,7 +68,7 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
     public boolean findKey (K key) {
         BSTNode<K, T> p = root, q = root;
 
-        if (empty())
+        if (key == null || empty())
             return false;
 
         while (p != null) {
@@ -99,6 +99,9 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
      */
     @Override
     public boolean insert (K k, T val) {
+        if (k == null)
+            return false;
+
         BSTNode<K, T> p, q = current;
 
         if (findKey(k)) {
@@ -134,6 +137,9 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
      */
     @Override
     public boolean removeKey (K k) {
+        if (k == null)
+            return false;
+
         BSTNode<K, T> p = root;
         BSTNode<K, T> q = null; // Parent of p.
         boolean found = false;
@@ -189,12 +195,10 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
             child = n.right;
         if (parent == null) {
             root = child;
+        } else if (parent.left == n) {
+            parent.left = child;
         } else {
-            if (n.key.compareTo(parent.key) < 0) {
-                parent.left = child;
-            } else {
-                parent.right = child;
-            }
+            parent.right = child;
         }
     }
 
@@ -258,18 +262,26 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
     private void rangeSearch (BSTNode<K, T> node, K low, K high, LinkedList<T> result) {
         if (node == null)
             return;
-        int cmpLow = low.compareTo(node.key);
-        int cmpHigh = high.compareTo(node.key);
 
-        // Explore the left subtree only if low < key.
+        int cmpLow = low.compareTo(node.key);
+
+        // If node.key < low <= high, only the right subtree can contain matching keys.
+        if (cmpLow > 0) {
+            rangeSearch(node.right, low, high, result);
+            return;
+        }
+
+        // Explore the left subtree only if low < node.key.
         if (cmpLow < 0)
             rangeSearch(node.left, low, high, result);
 
-        // Include the node if low <= key <= high.
-        if (cmpLow <= 0 && cmpHigh >= 0)
+        int cmpHigh = high.compareTo(node.key);
+
+        // Include the node if low <= node.key <= high.
+        if (cmpHigh >= 0)
             result.insert(node.data);
 
-        // Explore the right subtree only if key < high.
+        // Explore the right subtree only if node.key < high.
         if (cmpHigh > 0)
             rangeSearch(node.right, low, high, result);
     }

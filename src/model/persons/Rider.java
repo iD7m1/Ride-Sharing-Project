@@ -28,6 +28,9 @@ public class Rider extends Person implements IRider {
         if (email == null) {
             throw new IllegalArgumentException("Email can't be null");
         }
+        if (homeCity == null) {
+            throw new IllegalArgumentException("Home city can't be null");
+        }
         this.email = email;
         this.homeCity = homeCity;
     }

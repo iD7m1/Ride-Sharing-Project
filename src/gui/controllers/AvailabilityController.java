@@ -376,9 +376,7 @@ public final class AvailabilityController {
                             vehicleType
                     );
 
-            int matchingCount = countDrivers(
-                    matchingDrivers
-            );
+            int matchingCount = matchingDrivers.size();
 
             displayDrivers(availableDrivers);
 
@@ -475,35 +473,6 @@ public final class AvailabilityController {
                         "No available drivers found."
                 )
         );
-    }
-
-    /**
-     * Counts the drivers contained in a returned custom
-     * linked list without relying on additional indexes.
-     *
-     * @param drivers the driver list
-     * @return the number of drivers
-     */
-    private int countDrivers (LinkedList<IDriver> drivers) {
-        if (drivers.empty()) {
-            return 0;
-        }
-
-        int count = 0;
-
-        drivers.findFirst();
-
-        while (true) {
-            count++;
-
-            if (drivers.last()) {
-                break;
-            }
-
-            drivers.findNext();
-        }
-
-        return count;
     }
 
     /**

@@ -73,6 +73,8 @@ public class SharedRide extends Ride implements ISharedRide {
      */
     @Override
     public boolean addParticipant (IRider rider) {
+        if (rider == null)
+            return false;
         return participants.insert(rider.getId(), rider);
     }
 
@@ -108,30 +110,28 @@ public class SharedRide extends Ride implements ISharedRide {
      */
     @Override
     public String toString () {
-        StringBuilder sb = new StringBuilder(super.toString());
-
         LinkedList<IRider> list = getParticipants();
 
         if (list.empty()) {
-            sb.append("\nRiders: None");
-            return sb.toString();
+            return String.format("Shared, %s, Riders: None", super.toString());
         }
 
-        sb.append("\nRiders:");
+        StringBuilder riders = new StringBuilder("Riders: ");
 
         list.findFirst();
 
         while (true) {
             IRider rider = list.retrieve();
 
-            sb.append("\nID: ").append(rider.getId()).append(", Name: ").append(rider.getName());
+            riders.append(String.format("%s (ID %d)", rider.getName(), rider.getId()));
 
             if (list.last())
                 break;
 
+            riders.append(" | ");
             list.findNext();
         }
 
-        return sb.toString();
+        return String.format("Shared, %s, %s", super.toString(), riders);
     }
 }

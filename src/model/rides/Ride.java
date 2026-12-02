@@ -31,6 +31,8 @@ public abstract class Ride implements IRide {
      * @throws IllegalArgumentException if timeSlot or driver is null
      */
     public Ride (int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IDriver driver) {
+        if (pickupLocation == null || dropoffLocation == null)
+            throw new IllegalArgumentException("Pickup and drop-off locations cannot be null.");
         if (timeSlot == null)
             throw new IllegalArgumentException("Time slot cannot be null.");
         if (driver == null)

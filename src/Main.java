@@ -293,7 +293,7 @@ public class Main {
         System.out.println("╔══════════════════════════════════════════════════════════════╗");
         System.out.println("║                     BST INDEX STATISTICS                     ║");
         System.out.println("╠══════════════════════════════╦════════╦════════╦═════════════╣");
-        System.out.printf(" ║ %-28s ║ %6s ║ %6s ║ %11s ║%n", "Index", "Size", "Height", "Min. Height");
+        System.out.printf("║ %-28s ║ %6s ║ %6s ║ %11s ║%n", "Index", "Size", "Height", "Min. Height");
         System.out.println("╠══════════════════════════════╬════════╬════════╬═════════════╣");
 
         for (IndexName index : IndexName.values()) {
@@ -389,14 +389,11 @@ public class Main {
         }
 
         String pickupLocation = readLine("Enter pickup location: ");
-        IDateTime pickupTime = readDateTime("Enter pickup date and time (MM/DD/YYYY HH:MM): ");
         String dropOffLocation = readLine("Enter drop-off location: ");
-        IDateTime dropOffTime = readDateTime("Enter drop-off date and time (MM/DD/YYYY HH:MM): ");
+        ITimeSlot timeSlot = readTimeSlot();
         int driverId = readInt("Enter driver ID: ", "Please enter a valid whole number.");
 
         try {
-            ITimeSlot timeSlot = new TimeSlot(pickupTime, dropOffTime);
-
             if (rideType == 1) {
                 int riderId = readInt("Enter rider ID: ", "Please enter a valid whole number.");
                 int rideId = system.schedulePrivateRide(pickupLocation, dropOffLocation, timeSlot, riderId, driverId);
@@ -520,7 +517,7 @@ public class Main {
 
                 return new DateTime(year, month, day, hour, minute);
             } catch (IllegalArgumentException e) {
-                System.out.println("Invalid date/time. Use the format MM/DD/YYYY HH:MM (e.g., 03/15/2026 14:30).");
+                System.out.println("Invalid date/time. Use the format MM/DD/YYYY HH:MM (e.g., " + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("MM/dd/yyyy HH:mm")) + ").");
             }
         }
     }
@@ -556,6 +553,6 @@ public class Main {
      * @return the minimum possible height, or 0 if empty
      */
     private static int minimumHeight (int size) {
-        return (int) Math.ceil(Math.log(size + 1.0) / Math.log(2));
+        return size <= 0 ? 0 : Integer.SIZE - Integer.numberOfLeadingZeros(size);
     }
 }

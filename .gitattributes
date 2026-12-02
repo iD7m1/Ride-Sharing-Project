@@ -1,6 +1,8 @@
 # Automatically normalize text files
 * text=auto
 
-# Maven Wrapper scripts
+# Maven Wrapper and launcher scripts
 mvnw text eol=lf
 mvnw.cmd text eol=crlf
+*.sh text eol=lf
+*.bat text eol=crlf

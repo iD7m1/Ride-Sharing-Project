@@ -33,6 +33,9 @@ public abstract class Person implements IPerson {
      * @throws IllegalArgumentException if the phone number is invalid
      */
     public Person (int id, String name, String phoneNumber) throws IllegalArgumentException {
+        if (name == null) {
+            throw new IllegalArgumentException("Name cannot be null.");
+        }
         this.id = id;
         this.name = name;
         setPhoneNumber(phoneNumber);
