@@ -303,6 +303,16 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
+    /**
+     * Balances the three ID-based indexes while preserving
+     * all existing records and their associated IDs.
+     */
+    public void balanceIdIndexes () {
+        ridersById.balance();
+        driversById.balance();
+        ridesById.balance();
+    }
+
     // ------------------------------------------------------------------ riders
 
     /**
@@ -973,15 +983,5 @@ public class RideSharingSystem implements IRideSharingSystem {
     @Override
     public int indexHeight (IndexName index) {
         return getIndex(index).height();
-    }
-
-    /**
-     * Balances the three ID-based indexes while preserving
-     * all existing records and their associated IDs.
-     */
-    public void balanceIdIndexes () {
-        ridersById.balance();
-        driversById.balance();
-        ridesById.balance();
     }
 }

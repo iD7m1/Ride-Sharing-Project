@@ -10,6 +10,9 @@ import interfaces.IBST;
  * @param <T> the associated data type
  */
 public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
+
+    // ==================== 1. Fields and Constructor ====================
+
     BSTNode<K, T> root, current;
     private int size;
 
@@ -20,6 +23,9 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
         root = current = null;
         size = 0;
     }
+
+
+    // ==================== 2. Basic Operations ====================
 
     /**
      * @return true if the tree contains no nodes
@@ -37,16 +43,6 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
     }
 
     /**
-     * Returns the maintained number of nodes without traversing the tree.
-     *
-     * @return the number of keys in the tree
-     */
-    @Override
-    public int size () {
-        return size;
-    }
-
-    /**
      * Returns the data associated with the current node.
      *
      * @return the current node's data
@@ -55,6 +51,9 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
     public T retrieve () {
         return current.data;
     }
+
+
+    // ==================== 3. Search Operations ====================
 
     /**
      * Searches for the specified key. If found, current points to
@@ -88,6 +87,63 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
 
         return false;
     }
+
+    /**
+     * Returns the data of all nodes whose keys fall within the
+     * inclusive range [low, high], in increasing key order.
+     * Time complexity: O(h + k), where k is the number of results.
+     *
+     * @param low the inclusive lower bound
+     * @param high the inclusive upper bound
+     * @return a sorted list of matching node data
+     */
+    @Override
+    public LinkedList<T> rangeSearch (K low, K high) {
+        LinkedList<T> result = new LinkedList<T>();
+        if (low == null || high == null || low.compareTo(high) > 0)
+            return result;
+        rangeSearch(root, low, high, result);
+        return result;
+    }
+
+    /**
+     * Performs a restricted in-order traversal, visiting only
+     * subtrees that may contain keys within the specified range.
+     *
+     * @param node the root of the subtree
+     * @param low the inclusive lower bound
+     * @param high the inclusive upper bound
+     * @param result the list collecting matching node data
+     */
+    private void rangeSearch (BSTNode<K, T> node, K low, K high, LinkedList<T> result) {
+        if (node == null)
+            return;
+
+        int cmpLow = low.compareTo(node.key);
+
+        // If node.key < low <= high, only the right subtree can contain matching keys.
+        if (cmpLow > 0) {
+            rangeSearch(node.right, low, high, result);
+            return;
+        }
+
+        // Explore the left subtree only if low < node.key.
+        if (cmpLow < 0)
+            rangeSearch(node.left, low, high, result);
+
+        int cmpHigh = high.compareTo(node.key);
+
+        // Include the node if low <= node.key <= high.
+        if (cmpHigh >= 0)
+            result.insert(node.data);
+
+        // Explore the right subtree only if node.key < high.
+        if (cmpHigh > 0)
+            rangeSearch(node.right, low, high, result);
+    }
+
+
+    // ==================== 4. Modification Operations ====================
 
     /**
      * Inserts a unique key and its associated data into the tree.
@@ -156,6 +212,7 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
             } else
                 found = true;
         }
+
         if (found) {
             if ((p.left != null) && (p.right != null)) {
                 // Case 3: Find the in-order successor.
@@ -177,6 +234,7 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
             size--;
             return true;
         }
+
         return false;
     }
 
@@ -201,6 +259,9 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
             parent.right = child;
         }
     }
+
+
+    // ==================== 5. Traversal Operations ====================
 
     /**
      * Returns the data of all nodes in increasing key order.
@@ -232,58 +293,17 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
         inOrder(node.right, result);
     }
 
+
+    // ==================== 6. Tree Statistics ====================
+
     /**
-     * Returns the data of all nodes whose keys fall within the
-     * inclusive range [low, high], in increasing key order.
-     * Time complexity: O(h + k), where k is the number of results.
+     * Returns the maintained number of nodes without traversing the tree.
      *
-     * @param low the inclusive lower bound
-     * @param high the inclusive upper bound
-     * @return a sorted list of matching node data
+     * @return the number of keys in the tree
      */
     @Override
-    public LinkedList<T> rangeSearch (K low, K high) {
-        LinkedList<T> result = new LinkedList<T>();
-        if (low == null || high == null || low.compareTo(high) > 0)
-            return result;
-        rangeSearch(root, low, high, result);
-        return result;
-    }
-
-    /**
-     * Performs a restricted in-order traversal, visiting only
-     * subtrees that may contain keys within the specified range.
-     *
-     * @param node the root of the subtree
-     * @param low the inclusive lower bound
-     * @param high the inclusive upper bound
-     * @param result the list collecting matching node data
-     */
-    private void rangeSearch (BSTNode<K, T> node, K low, K high, LinkedList<T> result) {
-        if (node == null)
-            return;
-
-        int cmpLow = low.compareTo(node.key);
-
-        // If node.key < low <= high, only the right subtree can contain matching keys.
-        if (cmpLow > 0) {
-            rangeSearch(node.right, low, high, result);
-            return;
-        }
-
-        // Explore the left subtree only if low < node.key.
-        if (cmpLow < 0)
-            rangeSearch(node.left, low, high, result);
-
-        int cmpHigh = high.compareTo(node.key);
-
-        // Include the node if low <= node.key <= high.
-        if (cmpHigh >= 0)
-            result.insert(node.data);
-
-        // Explore the right subtree only if node.key < high.
-        if (cmpHigh > 0)
-            rangeSearch(node.right, low, high, result);
+    public int size () {
+        return size;
     }
 
     /**
@@ -340,6 +360,9 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
         }
         return count;
     }
+
+
+    // ==================== 7. Balancing Operations (Bonus) ====================
 
     /**
      * Rebuilds the BST using median-first insertion to achieve
