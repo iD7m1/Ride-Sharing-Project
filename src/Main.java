@@ -18,9 +18,8 @@ import system.RideSharingSystem;
  * </p>
  */
 public class Main {
-
     private static final BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
-    private static final IRideSharingSystem system = new RideSharingSystem();
+    private static final RideSharingSystem system = new RideSharingSystem();
 
     /**
      * Entry point of the Ride-Sharing System application.
@@ -33,6 +32,7 @@ public class Main {
      */
     public static void main (String[] args) {
         loadInitialData();
+        system.balanceIdIndexes();
 
         while (true) {
             printMenu();

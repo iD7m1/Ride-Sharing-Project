@@ -24,17 +24,17 @@ import model.rides.SharedRide;
 public class RideSharingSystem implements IRideSharingSystem {
 
     // Rider indexes
-    private final IBST<Integer, IRider> ridersById;
+    private final BST<Integer, IRider> ridersById;
     private final IBST<String, IBST<Integer, IRider>> ridersByName;
     private final IBST<String, IBST<Integer, IRider>> ridersByHomeCity;
 
     // Driver indexes
-    private final IBST<Integer, IDriver> driversById;
+    private final BST<Integer, IDriver> driversById;
     private final IBST<String, IDriver> driversByPlate;
     private final IBST<VehicleType, IBST<Integer, IDriver>> driversByVehicleType;
 
     // Ride indexes
-    private final IBST<Integer, IRide> ridesById;
+    private final BST<Integer, IRide> ridesById;
     private final IBST<String, IBST<Integer, IRide>> ridesByPickupLocation;
     private final IBST<IDateTime, IBST<Integer, IRide>> ridesByPickupTime;
 
@@ -973,5 +973,15 @@ public class RideSharingSystem implements IRideSharingSystem {
     @Override
     public int indexHeight (IndexName index) {
         return getIndex(index).height();
+    }
+
+    /**
+     * Balances the three ID-based indexes while preserving
+     * all existing records and their associated IDs.
+     */
+    public void balanceIdIndexes () {
+        ridersById.balance();
+        driversById.balance();
+        ridesById.balance();
     }
 }

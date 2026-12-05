@@ -340,4 +340,61 @@ public class BST<K extends Comparable<K>, T> implements IBST<K, T> {
         }
         return count;
     }
+
+    /**
+     * Rebuilds the BST using median-first insertion to achieve
+     * the minimum possible height while preserving all keys and data.
+     */
+    public void balance () {
+        if (size <= 1)
+            return;
+
+        BSTNode<K, T>[] nodes = (BSTNode<K, T>[]) new BSTNode<?, ?>[size];
+
+        collectNodes(root, nodes, 0);
+
+        root = current = null;
+        size = 0;
+
+        insertBalanced(nodes, 0, nodes.length - 1);
+    }
+
+    /**
+     * Collects all nodes of the subtree in ascending key order
+     * using an in-order traversal.
+     *
+     * @param node  the root of the current subtree
+     * @param nodes the array in which the nodes are stored
+     * @param index the next available position in the array
+     * @return the next available position after collecting the nodes
+     */
+    private int collectNodes (BSTNode<K, T> node, BSTNode<K, T>[] nodes, int index) {
+        if (node == null)
+            return index;
+
+        index = collectNodes(node.left, nodes, index);
+        nodes[index++] = node;
+
+        return collectNodes(node.right, nodes, index);
+    }
+
+    /**
+     * Inserts nodes in median-first order to construct
+     * a balanced BST.
+     *
+     * @param nodes the array of nodes sorted by key
+     * @param low   the starting index of the current range
+     * @param high  the ending index of the current range
+     */
+    private void insertBalanced (BSTNode<K, T>[] nodes, int low, int high) {
+        if (low > high)
+            return;
+
+        int mid = low + (high - low) / 2;
+
+        insert(nodes[mid].key, nodes[mid].data);
+
+        insertBalanced(nodes, low, mid - 1);
+        insertBalanced(nodes, mid + 1, high);
+    }
 }
